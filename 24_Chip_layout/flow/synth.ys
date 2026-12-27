@@ -1,0 +1,11 @@
+read_verilog -sv chip.v core.v decoder.v lsu.v arbiter.v
+synth -top chip -flatten
+dfflibmap -liberty LIBRARY_PATH/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+abc -liberty LIBRARY_PATH/lib/sky130_fd_sc_hd__tt_025C_1v80.lib -D 8000
+setundef -zero
+splitnets
+hilomap -hicell sky130_fd_sc_hd__conb_1 HI -locell sky130_fd_sc_hd__conb_1 LO
+insbuf -buf sky130_fd_sc_hd__buf_4 A X
+opt_clean -purge
+stat -liberty LIBRARY_PATH/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+write_verilog -noattr -noexpr -nohex -nodec net.v

@@ -1,0 +1,64 @@
+`timescale 1ns/1ps
+module tb_gpu;
+  reg clk = 0, rst = 1, start = 0; wire done; integer i, n = 0, bad = 0; reg [7:0] want [0:255];
+  gpu #(2, 4, 2) dut(clk, rst, start, 8'd8, done);
+  always #5 clk = ~clk;
+  initial begin
+    #1; for (i = 0; i < 256; i = i + 1) want[i] = 0;
+    dut.prog[0] = 16'h6108;
+    dut.prog[1] = 16'h72f0;
+    dut.prog[2] = 16'h13f1;
+    dut.prog[3] = 16'h7430;
+    dut.prog[4] = 16'h1524;
+    dut.prog[5] = 16'h1331;
+    dut.prog[6] = 16'h8035;
+    dut.prog[7] = 16'hf000;
+    dut.mem[0] = 1; 
+    dut.mem[1] = 2; 
+    dut.mem[2] = 3; 
+    dut.mem[3] = 4; 
+    dut.mem[4] = 5; 
+    dut.mem[5] = 6; 
+    dut.mem[6] = 7; 
+    dut.mem[7] = 8; 
+    dut.mem[8] = 10; 
+    dut.mem[9] = 20; 
+    dut.mem[10] = 30; 
+    dut.mem[11] = 40; 
+    dut.mem[12] = 50; 
+    dut.mem[13] = 60; 
+    dut.mem[14] = 70; 
+    dut.mem[15] = 80; 
+    want[0] = 1;
+    want[1] = 2;
+    want[2] = 3;
+    want[3] = 4;
+    want[4] = 5;
+    want[5] = 6;
+    want[6] = 7;
+    want[7] = 8;
+    want[8] = 10;
+    want[9] = 20;
+    want[10] = 30;
+    want[11] = 40;
+    want[12] = 50;
+    want[13] = 60;
+    want[14] = 70;
+    want[15] = 80;
+    want[16] = 11;
+    want[17] = 22;
+    want[18] = 33;
+    want[19] = 44;
+    want[20] = 55;
+    want[21] = 66;
+    want[22] = 77;
+    want[23] = 88;
+    repeat (2) @(negedge clk); rst = 0; start = 1; @(negedge clk); start = 0;
+    while (!done && n < 20000) @(negedge clk);
+    for (i = 0; i < 256; i = i + 1) if (dut.mem[i] !== want[i]) bad = bad + 1;
+    $display("CYCLES %0d", n); $display("TESTED 256 WRONG %0d", bad); if (bad || !done) $fatal(1); $finish;
+  end
+  always @(negedge clk) if (!rst) begin n = n + 1;
+    if (1) $display("T n=%0d next=%0d mwe=%0d maddr=%0d mwd=%0d arb=%0d who=%0d ack=%0d req=%0d st0=%0d pc0=%0d mask0=%0d ir0=%0d first0=%0d c0t0r1=%0d c0t0r2=%0d c0t0r3=%0d c0t0r4=%0d c0t0r5=%0d c0t0fl=%0d c0t1r1=%0d c0t1r2=%0d c0t1r3=%0d c0t1r4=%0d c0t1r5=%0d c0t1fl=%0d c0t2r1=%0d c0t2r2=%0d c0t2r3=%0d c0t2r4=%0d c0t2r5=%0d c0t2fl=%0d c0t3r1=%0d c0t3r2=%0d c0t3r3=%0d c0t3r4=%0d c0t3r5=%0d c0t3fl=%0d st1=%0d pc1=%0d mask1=%0d ir1=%0d first1=%0d c1t0r1=%0d c1t0r2=%0d c1t0r3=%0d c1t0r4=%0d c1t0r5=%0d c1t0fl=%0d c1t1r1=%0d c1t1r2=%0d c1t1r3=%0d c1t1r4=%0d c1t1r5=%0d c1t1fl=%0d c1t2r1=%0d c1t2r2=%0d c1t2r3=%0d c1t2r4=%0d c1t2r5=%0d c1t2fl=%0d c1t3r1=%0d c1t3r2=%0d c1t3r3=%0d c1t3r4=%0d c1t3r5=%0d c1t3fl=%0d", n, dut.next, dut.m_we, dut.m_addr, dut.m_wdata, dut.arb.active, dut.arb.who, dut.ack, dut.req, dut.cores[0].u.state, dut.cores[0].u.pc, dut.cores[0].u.mask, dut.cores[0].u.instr, dut.cores[0].u.first, dut.cores[0].u.lane[0].r[1], dut.cores[0].u.lane[0].r[2], dut.cores[0].u.lane[0].r[3], dut.cores[0].u.lane[0].r[4], dut.cores[0].u.lane[0].r[5], dut.cores[0].u.lane[0].flags, dut.cores[0].u.lane[1].r[1], dut.cores[0].u.lane[1].r[2], dut.cores[0].u.lane[1].r[3], dut.cores[0].u.lane[1].r[4], dut.cores[0].u.lane[1].r[5], dut.cores[0].u.lane[1].flags, dut.cores[0].u.lane[2].r[1], dut.cores[0].u.lane[2].r[2], dut.cores[0].u.lane[2].r[3], dut.cores[0].u.lane[2].r[4], dut.cores[0].u.lane[2].r[5], dut.cores[0].u.lane[2].flags, dut.cores[0].u.lane[3].r[1], dut.cores[0].u.lane[3].r[2], dut.cores[0].u.lane[3].r[3], dut.cores[0].u.lane[3].r[4], dut.cores[0].u.lane[3].r[5], dut.cores[0].u.lane[3].flags, dut.cores[1].u.state, dut.cores[1].u.pc, dut.cores[1].u.mask, dut.cores[1].u.instr, dut.cores[1].u.first, dut.cores[1].u.lane[0].r[1], dut.cores[1].u.lane[0].r[2], dut.cores[1].u.lane[0].r[3], dut.cores[1].u.lane[0].r[4], dut.cores[1].u.lane[0].r[5], dut.cores[1].u.lane[0].flags, dut.cores[1].u.lane[1].r[1], dut.cores[1].u.lane[1].r[2], dut.cores[1].u.lane[1].r[3], dut.cores[1].u.lane[1].r[4], dut.cores[1].u.lane[1].r[5], dut.cores[1].u.lane[1].flags, dut.cores[1].u.lane[2].r[1], dut.cores[1].u.lane[2].r[2], dut.cores[1].u.lane[2].r[3], dut.cores[1].u.lane[2].r[4], dut.cores[1].u.lane[2].r[5], dut.cores[1].u.lane[2].flags, dut.cores[1].u.lane[3].r[1], dut.cores[1].u.lane[3].r[2], dut.cores[1].u.lane[3].r[3], dut.cores[1].u.lane[3].r[4], dut.cores[1].u.lane[3].r[5], dut.cores[1].u.lane[3].flags);
+  end
+endmodule
